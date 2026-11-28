@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <cmath>
 
 /**
  * @brief Represents a single daily record of stock market data.
@@ -26,8 +27,13 @@ struct StockRecord {
      * @return true if date is non-empty and closePrice is strictly positive (> 0).
      */
     bool isValid() const {
-        return !date.empty() && closePrice > 0.0 &&
-               openPrice >= 0.0 && highPrice >= 0.0 && lowPrice >= 0.0 && volume >= 0;
+        // Reject NaN and infinity as well as zero/negative closing prices.
+        return !date.empty() &&
+               std::isfinite(closePrice) && closePrice > 0.0 &&
+               std::isfinite(openPrice) && openPrice >= 0.0 &&
+               std::isfinite(highPrice) && highPrice >= 0.0 &&
+               std::isfinite(lowPrice) && lowPrice >= 0.0 &&
+               volume >= 0;
     }
 };
 

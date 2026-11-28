@@ -20,7 +20,7 @@ public:
      * Invalid records are filtered out and logged, preventing them from entering forecasting.
      * 
      * @param filepath Path to the CSV file.
-     * @return std::vector<StockRecord> Parsed valid records ordered chronologically.
+     * @return std::vector<StockRecord> Parsed valid records in the same order as the CSV file. Invalid rows are skipped and logged.
      */
     std::vector<StockRecord> readCSV(const std::string& filepath);
 

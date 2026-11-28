@@ -7,6 +7,25 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace {
+    // Detect malformed CSV rows with an opening quote that is never closed.
+    // Escaped double quotes ("") inside a quoted field are handled correctly.
+    bool hasBalancedCSVQuotes(const std::string& line) {
+        bool inQuotes = false;
+
+        for (size_t i = 0; i < line.size(); ++i) {
+            if (line[i] == '"') {
+                if (inQuotes && i + 1 < line.size() && line[i + 1] == '"') {
+                    ++i; // escaped quote
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            }
+        }
+        return !inQuotes;
+    }
+}
+
 DataReader::DataReader() {}
 
 std::string DataReader::trim(const std::string& str) {
@@ -252,6 +271,12 @@ std::vector<StockRecord> DataReader::readCSV(const std::string& filepath) {
         return records;
     }
 
+    if (!hasBalancedCSVQuotes(line)) {
+        logError("[Error] CSV header contains an unmatched quotation mark.");
+        file.close();
+        return records;
+    }
+
     std::vector<std::string> headers = splitCSVLine(line);
     int dateCol = -1, openCol = -1, highCol = -1, lowCol = -1, closeCol = -1, volCol = -1;
 
@@ -295,6 +320,12 @@ std::vector<StockRecord> DataReader::readCSV(const std::string& filepath) {
         size_t nonWs = line.find_first_not_of(" \t\r\n");
         if (nonWs == std::string::npos) {
             logWarning("[Warning] Skipping row " + std::to_string(lineNum) + ": empty row.");
+            continue;
+        }
+
+        if (!hasBalancedCSVQuotes(line)) {
+            logError("[Error] Skipping row " + std::to_string(lineNum) +
+                     ": malformed CSV row (unmatched quotation mark).");
             continue;
         }
 
@@ -407,6 +438,11 @@ std::vector<StockRecord> DataReader::readCSV(const std::string& filepath) {
         } else {
             logError("[Error] Skipping row " + std::to_string(lineNum) + ": record failed validity check.");
         }
+    }
+
+    if (file.bad()) {
+        logError("[Error] A read error occurred while processing CSV file: " + filepath);
+        records.clear();
     }
 
     file.close();

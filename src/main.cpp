@@ -72,8 +72,22 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::vector<double> closePrices = DataReader::extractClosePrices(records);
-    std::vector<std::string> dates = DataReader::extractDates(records);
+   std::vector<double> closePrices = DataReader::extractClosePrices(records);
+std::vector<std::string> dates = DataReader::extractDates(records);
+
+// Validate whether enough valid records are available
+int minimumRequiredRecords = windowSize + forecastHorizon + testSize;
+
+if (static_cast<int>(closePrices.size()) < minimumRequiredRecords) {
+    std::cerr << "\n[Error] Not enough valid records for forecasting!\n";
+    std::cerr << "Minimum required records: " << minimumRequiredRecords << "\n";
+    std::cerr << "Available valid records: " << closePrices.size() << "\n";
+    std::cerr << "Please provide a CSV file with more valid records.\n";
+    return 1;
+}
+
+std::cout << "\n[Success] Sufficient valid records available: "
+          << closePrices.size() << "\n";
 
     std::cout << "\nSuccessfully loaded " << records.size() << " records from: " << csvPath << "\n";
     std::cout << "Date range: " << dates.front() << " to " << dates.back() << "\n";
