@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/9535ad94-2884-4b72-9432-acfffcd85bcc
+
 # Financial Forecasting System (Dynamic Programming & DTW)
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](#running-tests)
