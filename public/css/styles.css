@@ -9,7 +9,7 @@
   --card-bg: #FFFFFF;
   --app-bg: #F3F4F6;
   --text-main: #111827;
-  --text-muted: #6B7280;
+  --text-muted: #7b8394;
 }
 
 body {
@@ -91,8 +91,17 @@ body {
 
 /* Subtle Shimmer & Pulse Animation */
 @keyframes softPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
 }
 
 .animate-soft-pulse {
